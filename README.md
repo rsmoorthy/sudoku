@@ -27,7 +27,7 @@ Every generated puzzle is verified by a fast bitmask solver to guarantee a **uni
 - **Custom Puzzle Editor** — enter puzzles manually or import/export 81-character Sudoku strings, with live uniqueness validation before playing.
 
 ### Dark Mode & Usability
-- **Eye-friendly Dark UI** with alternating 3×3 box shading, high-contrast light-green matching digit/note highlights, and responsive full-cell digit scaling for mobile and desktop.
+- **Eye-friendly Dark UI** with alternating 3×3 box shading, high-contrast blue matching digit/note highlights, and responsive full-cell digit scaling for mobile and desktop.
 - **Customizable Settings** — Error Highlighting (`Check Solution`, `Conflicts Only`, or `Off`), peer/same-digit highlighting, remaining digit counts, and timer visibility.
 - **Local Persistence & Statistics** — auto-saves in-progress games and tracks win rate, best time, average time, and streaks per difficulty in `localStorage`.
 

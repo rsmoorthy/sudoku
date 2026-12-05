@@ -13,8 +13,8 @@
   --cell-bg-alt: #222630;
   --cell-peer: #1b2230;
   --cell-peer-alt: #283040;
-  --cell-same: #163326;
-  --cell-same-border: rgba(45, 134, 89, 0.5);
+  --cell-same: #172940;
+  --cell-same-border: rgba(76, 154, 255, 0.45);
   --cell-selected: #1f4470;
   --cell-hint-target: #1d3c34;
   --cell-hint-related: #1a2c29;
@@ -25,11 +25,11 @@
   --grid-outer: #657188;
 
   --text-primary: #e8ecf2;
-  --text-given: #d8dee9;
-  --text-user: #6cb4ff;
-  --text-same-digit: #86efac;
+  --text-given: #94a0b2;
+  --text-user: #f8fafc;
+  --text-same-digit: #6cb4ff;
   --text-note: #8492aa;
-  --text-note-hl: #86efac;
+  --text-note-hl: #6cb4ff;
   --text-muted: #8b95a7;
   --text-error: #ff6b7a;
 
@@ -493,7 +493,7 @@ button:disabled {
 .note-digit.note-highlight {
   color: var(--text-note-hl);
   font-weight: 700;
-  background: rgba(74, 222, 128, 0.22);
+  background: rgba(108, 180, 255, 0.22);
 }
 
 .sudoku-board.chains-mode .note-digit:not(:empty) {
