@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sudoku</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <line x1="9" y1="3" x2="9" y2="21"/>
+            <line x1="15" y1="3" x2="15" y2="21"/>
+            <line x1="3" y1="9" x2="21" y2="9"/>
+            <line x1="3" y1="15" x2="21" y2="15"/>
+          </svg>
+        </span>
+        <h1>Sudoku</h1>
+      </div>
+
+      <nav class="top-actions" aria-label="Primary actions">
+        <button id="btn-new-game" class="nav-btn nav-btn-primary" type="button">New Game</button>
+        <button id="btn-editor" class="nav-btn" type="button" title="Custom Puzzle Editor">Editor</button>
+        <button id="btn-stats" class="nav-btn icon-only" type="button" title="Statistics" aria-label="Statistics">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+        </button>
+        <button id="btn-settings" class="nav-btn icon-only" type="button" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+        <button id="btn-help" class="nav-btn icon-only" type="button" title="Shortcuts & Guide" aria-label="Help">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Play Area -->
+    <main class="workspace">
+      <!-- Board Column -->
+      <section class="board-column">
+        <!-- Status Bar -->
+        <div class="status-bar">
+          <div class="status-left">
+            <span id="difficulty-badge" class="badge">Medium</span>
+            <span id="mistakes-display" class="status-meta">Mistakes: 0</span>
+          </div>
+          <div class="status-right">
+            <span id="timer-display" class="timer mono">00:00</span>
+            <button id="btn-pause" class="icon-btn" type="button" title="Pause / Resume (Space)" aria-label="Pause">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16"/>
+                <rect x="14" y="4" width="4" height="16"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Puzzle Editor Bar (visible only in Editor mode) -->
+        <div id="editor-bar" class="context-bar editor-bar">
+          <div class="context-bar-row">
+            <span id="editor-status" class="editor-status">0 clues</span>
+            <div class="context-bar-actions">
+              <button id="btn-editor-import" class="mini-btn" type="button">Import</button>
+              <button id="btn-editor-clear" class="mini-btn" type="button">Clear</button>
+              <button id="btn-editor-play" class="mini-btn mini-btn-primary" type="button" disabled>Play</button>
+              <button id="btn-editor-cancel" class="mini-btn" type="button">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chains Toolbar (visible when Chains mode is active) -->
+        <div id="chains-toolbar" class="context-bar chains-bar">
+          <div class="context-bar-row">
+            <div class="chain-tools">
+              <button id="btn-chain-strong" class="mini-btn active" type="button" title="Strong Link (solid cyan)">
+                <span class="swatch swatch-strong"></span>Strong
+              </button>
+              <button id="btn-chain-weak" class="mini-btn" type="button" title="Weak Link (dashed amber)">
+                <span class="swatch swatch-weak"></span>Weak
+              </button>
+              <button id="btn-chain-color-a" class="mini-btn" type="button" title="Color candidate Cyan">
+                <span class="swatch swatch-col-a"></span>A
+              </button>
+              <button id="btn-chain-color-b" class="mini-btn" type="button" title="Color candidate Amber">
+                <span class="swatch swatch-col-b"></span>B
+              </button>
+              <label class="chain-alt-toggle" title="Auto-alternate Strong & Weak links">
+                <input id="chk-chain-auto-alt" type="checkbox" checked />
+                <span>Alt</span>
+              </label>
+            </div>
+            <div class="context-bar-actions">
+              <button id="btn-chain-undo" class="mini-btn" type="button">Undo</button>
+              <button id="btn-chain-clear" class="mini-btn" type="button">Clear</button>
+              <button id="btn-chain-close" class="mini-btn" type="button">Done</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smart Hint Banner -->
+        <div id="hint-banner" class="hint-banner" role="status" aria-live="polite">
+          <div class="hint-text">
+            <strong id="hint-title">Hint</strong>
+            <span id="hint-message"></span>
+          </div>
+          <div class="hint-actions">
+            <button id="btn-hint-apply" class="mini-btn mini-btn-primary" type="button">Apply</button>
+            <button id="btn-hint-dismiss" class="mini-btn" type="button">Dismiss</button>
+          </div>
+        </div>
+
+        <!-- 9x9 Sudoku Grid + Chains SVG Overlay -->
+        <div class="board-wrapper">
+          <div id="sudoku-board" class="sudoku-board" role="grid" aria-label="Sudoku Board"></div>
+          <svg id="chains-svg" class="chains-svg" aria-hidden="true"></svg>
+          <div id="pause-overlay" class="pause-overlay" role="button" tabindex="0">
+            <div class="pause-card">
+              <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor">
+                <polygon points="6,4 20,12 6,20"/>
+              </svg>
+              <span>Paused</span>
+              <small>Click or press Space to resume</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Controls Column -->
+      <aside class="controls-column" aria-label="Game controls">
+        <!-- Number Pad -->
+        <div id="numpad" class="numpad"></div>
+
+        <!-- Primary Action Tools -->
+        <div class="tools-grid">
+          <button id="btn-undo" class="tool-btn" type="button" title="Undo (Ctrl+Z / U)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7v6h6"/>
+              <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+            </svg>
+            <span class="tool-label">Undo</span>
+          </button>
+
+          <button id="btn-redo" class="tool-btn" type="button" title="Redo (Ctrl+Y)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 7v6h-6"/>
+              <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>
+            </svg>
+            <span class="tool-label">Redo</span>
+          </button>
+
+          <button id="btn-erase" class="tool-btn" type="button" title="Erase cell (Delete / Backspace)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 20H7L3 16a1 1 0 0 1 0-1.41l9.59-9.59a2 2 0 0 1 2.82 0L21 10.59a2 2 0 0 1 0 2.82L15 19.41"/>
+              <line x1="18" y1="13" x2="11" y2="6"/>
+            </svg>
+            <span class="tool-label">Erase</span>
+          </button>
+
+          <button id="btn-notes" class="tool-btn" type="button" title="Toggle Notes / Pencil Marks (N)" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+            <span class="tool-label">Notes</span>
+          </button>
+
+          <button id="btn-auto-notes" class="tool-btn" type="button" title="Auto-fill all valid candidates">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"/>
+              <rect x="14" y="3" width="7" height="7"/>
+              <rect x="14" y="14" width="7" height="7"/>
+              <rect x="3" y="14" width="7" height="7"/>
+            </svg>
+            <span class="tool-label">Auto Notes</span>
+          </button>
+
+          <button id="btn-hint" class="tool-btn" type="button" title="Smart Hint (H)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18h6"/>
+              <path d="M10 22h4"/>
+              <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>
+            </svg>
+            <span class="tool-label">Smart Hint</span>
+          </button>
+
+          <button id="btn-chains" class="tool-btn" type="button" title="Chains & Candidate Coloring (C)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+            <span class="tool-label">Chains</span>
+          </button>
+
+          <button id="btn-input-mode" class="tool-btn" type="button" title="Toggle Input Mode (M)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9"/>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+              <polyline points="7 23 3 19 7 15"/>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            </svg>
+            <span class="tool-label">Cell 1st</span>
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modals -->
+  <div id="modal-backdrop" class="modal-backdrop">
+    <!-- New Game Modal -->
+    <div id="modal-new-game" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-new-game-title">
+      <div class="modal-header">
+        <h2 id="modal-new-game-title">New Game</h2>
+        <button class="close-btn" type="button" data-close-modal aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-subtitle">Select difficulty level:</p>
+        <div class="difficulty-list">
+          <button class="diff-option" type="button" data-difficulty="flash">
+            <span class="diff-name diff-flash">Flash</span>
+            <span class="diff-desc">Quick warm-up · 44–50 clues</span>
+          </button>
+          <button class="diff-option" type="button" data-difficulty="easy">
+            <span class="diff-name diff-easy">Easy</span>
+            <span class="diff-desc">Singles only · 36–42 clues</span>
+          </button>
+          <button class="diff-option" type="button" data-difficulty="medium">
+            <span class="diff-name diff-medium">Medium</span>
+            <span class="diff-desc">Hidden singles &amp; locked candidates · 30–35 clues</span>
+          </button>
+          <button class="diff-option" type="button" data-difficulty="hard">
+            <span class="diff-name diff-hard">Hard</span>
+            <span class="diff-desc">Pairs &amp; intersections · 25–29 clues</span>
+          </button>
+          <button class="diff-option" type="button" data-difficulty="evil">
+            <span class="diff-name diff-evil">Evil</span>
+            <span class="diff-desc">Advanced strategies &amp; chains · 22–26 clues</span>
+          </button>
+        </div>
+        <div class="modal-divider"></div>
+        <div class="modal-footer-row">
+          <button id="btn-restart-puzzle" class="secondary-btn" type="button">Restart Current</button>
+          <button id="btn-export-puzzle" class="secondary-btn" type="button">Import / Export</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="modal-settings" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+      <div class="modal-header">
+        <h2 id="modal-settings-title">Settings</h2>
+        <button class="close-btn" type="button" data-close-modal aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body settings-list">
+        <label class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Input Mode</span>
+            <span class="setting-desc">Cell First (pick cell, then digit) or Digit First (pick digit, then tap cells)</span>
+          </div>
+          <select id="set-input-mode" class="select-input">
+            <option value="cell-first">Cell First</option>
+            <option value="digit-first">Digit First</option>
+          </select>
+        </label>
+
+        <label class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Error Highlighting</span>
+            <span class="setting-desc">Highlight rule conflicts or check directly against the solution</span>
+          </div>
+          <select id="set-error-check" class="select-input">
+            <option value="conflicts">Conflicts Only</option>
+            <option value="solution">Check Solution</option>
+            <option value="off">Off</option>
+          </select>
+        </label>
+
+        <label class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Highlight Row, Column &amp; Box</span>
+            <span class="setting-desc">Subtle shading on peer cells of the selected square</span>
+          </div>
+          <input id="set-highlight-peers" type="checkbox" class="toggle-input" />
+        </label>
+
+        <label class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Highlight Identical Digits</span>
+            <span class="setting-desc">Highlight matching numbers and candidate notes across the board</span>
+          </div>
+          <input id="set-highlight-same" type="checkbox" class="toggle-input" />
+        </label>
+
+        <label class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Auto-Remove Notes</span>
+            <span class="setting-desc">Automatically remove matching candidate notes from peers when placing a digit</span>
+          </div>
+          <input id="set-auto-remove-notes" type="checkbox" class="toggle-input" />
+        </label>
+
+        <label class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Show Timer</span>
+            <span class="setting-desc">Display elapsed time above the grid</span>
+          </div>
+          <input id="set-show-timer" type="checkbox" class="toggle-input" />
+        </label>
+
+        <label class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Show Remaining Counts</span>
+            <span class="setting-desc">Display how many of each digit remain unplaced on the keypad</span>
+          </div>
+          <input id="set-show-remaining" type="checkbox" class="toggle-input" />
+        </label>
+
+        <label class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Dim Completed Digits</span>
+            <span class="setting-desc">Fade keypad buttons once all 9 instances of that digit are placed</span>
+          </div>
+          <input id="set-hide-completed" type="checkbox" class="toggle-input" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Statistics Modal -->
+    <div id="modal-stats" class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="modal-stats-title">
+      <div class="modal-header">
+        <h2 id="modal-stats-title">Statistics</h2>
+        <button class="close-btn" type="button" data-close-modal aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="table-wrap">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th>Difficulty</th>
+                <th>Won / Played</th>
+                <th>Win Rate</th>
+                <th>Best Time</th>
+                <th>Avg Time</th>
+                <th>Best Streak</th>
+              </tr>
+            </thead>
+            <tbody id="stats-tbody"></tbody>
+          </table>
+        </div>
+        <div class="modal-footer-row" style="margin-top: 16px; justify-content: flex-end;">
+          <button id="btn-reset-stats" class="danger-btn" type="button">Reset Statistics</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Import / Export Modal -->
+    <div id="modal-import" class="modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+      <div class="modal-header">
+        <h2 id="import-modal-title">Import / Export Puzzle</h2>
+        <button class="close-btn" type="button" data-close-modal aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-subtitle">Paste an 81-character Sudoku string (use <code>0</code> or <code>.</code> for empty cells):</p>
+        <textarea id="import-textarea" class="code-textarea" rows="4" placeholder="530070000600195000098000060800060003400803001700020006060000280000419005000080079"></textarea>
+        <div class="modal-footer-row" style="margin-top: 12px;">
+          <button id="btn-copy-export" class="secondary-btn" type="button">Copy String</button>
+          <button id="btn-import-apply" class="primary-btn" type="button">Load into Editor</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Help / Shortcuts Modal -->
+    <div id="modal-help" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-help-title">
+      <div class="modal-header">
+        <h2 id="modal-help-title">Shortcuts &amp; Features</h2>
+        <button class="close-btn" type="button" data-close-modal aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcut-grid">
+          <div class="shortcut-item"><kbd>1</kbd>–<kbd>9</kbd><span>Enter digit (or select active digit)</span></div>
+          <div class="shortcut-item"><kbd>Shift</kbd>+<kbd>1–9</kbd><span>Toggle candidate note</span></div>
+          <div class="shortcut-item"><kbd>Arrows</kbd><span>Move selection</span></div>
+          <div class="shortcut-item"><kbd>Del</kbd> / <kbd>Right-Click</kbd><span>Erase cell</span></div>
+          <div class="shortcut-item"><kbd>N</kbd><span>Toggle Notes mode</span></div>
+          <div class="shortcut-item"><kbd>C</kbd><span>Toggle Chains &amp; Coloring mode</span></div>
+          <div class="shortcut-item"><kbd>M</kbd><span>Switch Cell-First / Digit-First</span></div>
+          <div class="shortcut-item"><kbd>H</kbd><span>Smart Hint</span></div>
+          <div class="shortcut-item"><kbd>Ctrl+Z</kbd> / <kbd>U</kbd><span>Undo move</span></div>
+          <div class="shortcut-item"><kbd>Space</kbd><span>Pause / Resume</span></div>
+        </div>
+        <div class="modal-divider"></div>
+        <p class="help-note">
+          <strong>Digit-First Quick Action:</strong> Double-click (or <kbd>Shift</kbd>+Click) on desktop, or short long-press on mobile, to perform the opposite of the current Notes mode (place digit when Notes is ON, or toggle note when Notes is OFF).
+        </p>
+        <p class="help-note" style="margin-top: 8px;">
+          <strong>Using Chains:</strong> Press <kbd>C</kbd> (or click <em>Chains</em>), then click any candidate note to start a chain and click another candidate to draw a Strong (solid) or Weak (dashed) link. Use <em>A / B</em> for Simple Coloring.
+        </p>
+      </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div id="modal-victory" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-victory-title">
+      <div class="modal-header">
+        <h2 id="modal-victory-title">Puzzle Solved!</h2>
+        <button class="close-btn" type="button" data-close-modal aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body victory-body">
+        <div class="victory-stats">
+          <div class="v-stat"><span class="v-label">Difficulty</span><strong id="victory-difficulty">Medium</strong></div>
+          <div class="v-stat"><span class="v-label">Time</span><strong id="victory-time" class="mono">00:00</strong></div>
+          <div class="v-stat"><span class="v-label">Mistakes</span><strong id="victory-mistakes">0</strong></div>
+          <div class="v-stat"><span class="v-label">Best Time</span><strong id="victory-best" class="mono">--:--</strong></div>
+          <div class="v-stat"><span class="v-label">Streak</span><strong id="victory-streak">1</strong></div>
+        </div>
+        <button id="btn-victory-new" class="primary-btn full-width" type="button">Play Another Puzzle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/sudoku.js"></script>
+  <script src="js/chains.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
